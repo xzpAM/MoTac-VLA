@@ -24,17 +24,58 @@ python smoke.py lift_can
 
 Use `python download.py all` for all five checkpoints, about 4.31 GB in total. The downloader verifies the SHA-256 of each file before installing it under `weights/<task>/best.pt`. Each file is a standalone PyTorch tensor dictionary. The inference path can run offline with the local weights and the tokenizer included here.
 
-## Released policies
+## Results
 
-| Task | Checkpoint | Successful episodes | Action limit |
-| --- | --- | ---: | ---: |
-| Insert Hole | [insert_hole/best.pt](https://huggingface.co/xzpAM/MoTac-VLA/resolve/main/insert_hole/best.pt) | 100 / 100 | 600 |
-| Insert Tube | [insert_tube/best.pt](https://huggingface.co/xzpAM/MoTac-VLA/resolve/main/insert_tube/best.pt) | 81 / 100 | 600 |
-| Lift Bottle | [lift_bottle/best.pt](https://huggingface.co/xzpAM/MoTac-VLA/resolve/main/lift_bottle/best.pt) | 99 / 100 | 1,000 |
-| Lift Can | [lift_can/best.pt](https://huggingface.co/xzpAM/MoTac-VLA/resolve/main/lift_can/best.pt) | 94 / 100 | 600 |
-| Pull-out Key | [pull_out_key/best.pt](https://huggingface.co/xzpAM/MoTac-VLA/resolve/main/pull_out_key/best.pt) | 100 / 100 | 600 |
+### Five-task comparison
 
-These are historical best results for five individually trained policies in a selected subset of UniVTAC. For each task, we selected the highest recorded native closed-loop success rate across evaluated checkpoints and scene batches. This selection used evaluation results. The **94.8%** mean describes those selected runs and may overestimate performance on new scenes. The released training recipe uses held-out action error to choose a checkpoint and can produce different results. The reported runs used 80 training demonstrations per task, with 20 held out.
+Success rates are percentages. The mean gives equal weight to the five named tasks. These are five separate policies. We selected this subset of UniVTAC after evaluation and excluded Put Bottle.
+
+| Method | Params (B) | Insert Hole | Insert Tube | Lift Bottle | Lift Can | Pull-out Key | Mean |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| UniVTAC-ACT | 0.096 | 46 | 55 | 49 | 27 | 41 | 43.6 |
+| π0.5 | 3.479 | 88 | 70 | 26 | 25 | 36 | 49.0 |
+| FTP-π0.5 | 3.664 | 77 | 99 | 45 | 33 | 19 | 54.6 |
+| FTP-1 | 3.664 | 63 | 99 | 61 | 94 | 40 | 71.4 |
+| N₀-VTLA | 3.812 | 99 | 90 | 24 | 81 | 77 | 74.2 |
+| SimpleTouch | 3.980 | 94 | 93 | 82 | 65 | 54 | 77.6 |
+| TacInno-VLA | 3.484 | 95 | 95 | 78 | 88 | 94 | 90.0 |
+| E · Base | 0.216 | 85 | 49 | 54 | 91 | 97 | 75.2 |
+| A · Base + motion history | 0.216 | 85 | 72 | 96 | 74 | 98 | 85.0 |
+| G · Direct fusion | 0.215 | 84 | 81 | 90 | 90 | 97 | 88.4 |
+| **MoTac-VLA · Per-task peak** | 0.216 | 100 | 81 | 99 | 94 | 100 | **94.8** |
+
+The first seven rows use the corresponding columns of [TacInno, Table 1](https://arxiv.org/html/2611.26405v3). We recomputed the five-task means. That evaluation used 50 training demonstrations per task. Our policies use 80 for training and 20 for validation. Each of our scores counts 100 simulation episodes, with a limit of 1,000 actions for Lift Bottle and 600 for each other task.
+
+Parameter counts are approximate per policy. Estimates for ACT, FTP-1 and N₀ use public checkpoints. ACT includes its training encoder. FTP-π0.5 assumes the FTP-1 architecture. The [SimpleTouch count](https://arxiv.org/html/2611.28697v1) comes from a separate model comparison. E and A retain inactive feedback branches.
+
+**Selection matters.** The last row gives the highest historical closed-loop result per task across checkpoints and evaluation batches. Its 94.8% mean can overestimate performance on new scenes. The released training recipe selects by held-out action error and can produce different results. The protocols differ across methods, so this table does not establish a controlled ranking.
+
+### Feedback ablations
+
+| ID | Change relative to shared camera, language and joint inputs | Insert Tube | Lift Can | Mean |
+|---|---|---:|---:|---:|
+| E | No sensor history | 49 | 91 | 70.0 |
+| A | Seven measured joint displacements | 72 | 74 | 73.0 |
+| B | Motion history and current touch | 74 | 81 | 77.5 |
+| C | Separate attention over touch and motion | 53 | 84 | 68.5 |
+| D | One learned gate shared across states | 62 | 82 | 72.0 |
+| F | Current touch and tactile changes without motion history | 49 | 77 | 63.0 |
+| G | Contact and motion tokens in decoder memory | 81 | 90 | 85.5 |
+| H | Learned queries before decoding | 59 | 83 | 71.0 |
+| I | Eight tactile frames relative to initial preload | 71 | 83 | 77.0 |
+| B spatial | Channelwise spatial pooling with current touch and motion history | 76 | 86 | 81.0 |
+| Full spatial | Channelwise spatial pooling with tactile changes and motion history | 67 | 88 | 77.5 |
+| **MoTac-VLA** | Per-task peak across evaluation runs | 81 | 94 | **87.5** |
+
+All control rows use 20,000 updates and 100 matched scenes per task. The final row repeats the selected checkpoints above. The selected Tube and Can results use different training durations. Comparing that row to a control does not isolate the effect of a component.
+
+In a separate comparison at matched training budgets and scene IDs across all five tasks, adding touch to the motion-history policy improved the mean by 4.6 percentage points (95% paired scene bootstrap interval +1.4 to +7.8). Compared with direct fusion the difference was +1.2 points (−2.2 to +4.6). These intervals describe scene variation with fixed policies.
+
+### Released policies
+
+Download one complete state dictionary per task from [Hugging Face](https://huggingface.co/xzpAM/MoTac-VLA/tree/main).
+
+[Insert Hole](https://huggingface.co/xzpAM/MoTac-VLA/resolve/main/insert_hole/best.pt) · [Insert Tube](https://huggingface.co/xzpAM/MoTac-VLA/resolve/main/insert_tube/best.pt) · [Lift Bottle](https://huggingface.co/xzpAM/MoTac-VLA/resolve/main/lift_bottle/best.pt) · [Lift Can](https://huggingface.co/xzpAM/MoTac-VLA/resolve/main/lift_can/best.pt) · [Pull-out Key](https://huggingface.co/xzpAM/MoTac-VLA/resolve/main/pull_out_key/best.pt)
 
 ## Run the controller
 
