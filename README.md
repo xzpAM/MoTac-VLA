@@ -52,6 +52,10 @@ Parameter counts are approximate per policy. Estimates for ACT, FTP-1 and N₀ u
 
 ### Feedback ablations
 
+[Selected control checkpoints](https://huggingface.co/xzpAM/MoTac-VLA/tree/main/controls) · [Input and decoder requirements](https://huggingface.co/xzpAM/MoTac-VLA/blob/main/controls/README.md) · [Control checksums](https://huggingface.co/xzpAM/MoTac-VLA/blob/main/controls/checksums.json)
+
+We provide the strongest two-task control, direct fusion (G) for both tasks, and the strongest Lift Can control, current state (E). These use different readouts or input masks. The standard downloader fetches the five main policies only.
+
 | ID | Change relative to shared camera, language and joint inputs | Insert Tube | Lift Can | Mean |
 |---|---|---:|---:|---:|
 | E | No sensor history | 49 | 91 | 70.0 |
@@ -69,7 +73,7 @@ Parameter counts are approximate per policy. Estimates for ACT, FTP-1 and N₀ u
 
 All control rows use 20,000 updates and 100 matched scenes per task. The final row repeats the selected checkpoints above. The selected Tube and Can results use different training durations. Comparing that row to a control does not isolate the effect of a component.
 
-In a separate comparison at matched training budgets and scene IDs across all five tasks, adding touch to the motion-history policy improved the mean by 4.6 percentage points (95% paired scene bootstrap interval +1.4 to +7.8). Compared with direct fusion the difference was +1.2 points (−2.2 to +4.6). These intervals describe scene variation with fixed policies.
+At matched training budgets and scene IDs across all five tasks, the full policy achieved 448/500 (89.6%). Adding touch to the motion-history policy improved the mean by 4.6 percentage points (95% paired scene bootstrap interval +1.4 to +7.8). Compared with direct fusion the difference was +1.2 points (−2.2 to +4.6). These intervals describe scene variation with fixed policies.
 
 ### Released policies
 
