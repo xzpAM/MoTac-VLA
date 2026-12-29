@@ -1,0 +1,22 @@
+{
+  "insert_hole": {
+    "sha256": "c83a3d1333a1abffa9d182cce3b4b719dda4eb5eb4c7704e798ca5094680efc9",
+    "bytes": 862346942
+  },
+  "insert_tube": {
+    "sha256": "122203e3bd55b4fb7aa590313d4e461b3565f1eca951e125ffe34235e63957ef",
+    "bytes": 862346942
+  },
+  "lift_bottle": {
+    "sha256": "e29c7c68bb62907f958e8b8973c4391acedc237e55da15bfafc8d285421e7abf",
+    "bytes": 862347966
+  },
+  "lift_can": {
+    "sha256": "b05e17950a33cb6c0846c4b20bb23c9185bae41167d5784c1d492418a951e2db",
+    "bytes": 862347966
+  },
+  "pull_out_key": {
+    "sha256": "fd27019a171677b8f7ce0d76dcbfeff910bd5da3bbd2f0853ea4ca3b49746004",
+    "bytes": 862346942
+  }
+}
